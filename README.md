@@ -46,109 +46,104 @@
 
 #### Command Line Interface (CLI)
 
-Generate a "synth" sound using the CLI:
+Generate a specific sound type directly (e.g. `bass_drum`, `snare_drum`, `hi_hat`, `clap`, `open_hat`, `crash`, `ride`, `rim_shot`, `low_tom`, `mid_tom`, `high_tom`):
 
 ```bash
-python generate_sound_cli.py --sound_type synth --output synth_sound.wav
+python generate_sound_cli.py bass_drum --output synthesized_bass.wav
 ```
 
-This will generate a sound and save it as `synth_sound.wav`. Check the documentation for supported sound types and other options.
+Or classify an existing audio file using the trained model and generate a matching synthesized hit:
+
+```bash
+python generate_sound_cli.py --input_audio path/to/sample.wav --output matching_synth.wav
+```
+
+Check the CLI help for all options:
+```bash
+python generate_sound_cli.py --help
+```
 
 #### Python Script
 
-Integrate sound generation directly into your Python code:
+Integrate sound generation and classification directly into your Python code:
 
 ```python
-from audiogen.sound_generation import generate_sound  # Adjust import based on your project structure
+import joblib
+from sound_generation import synthesize_sound, generate_sound_features
+import utils
 
-# Example usage (replace with your actual model and features)
-model = load_your_trained_model()  # Replace with your model loading code
-input_features = {'frequency': 440, 'duration': 2} # Sample features (adjust as needed)
-sound = generate_sound(model, input_features)
+# Load the trained RandomForestClassifier model
+model = joblib.load(utils.MODEL_PATH)
 
-# Save the generated sound (example using a library like soundfile)
-import soundfile as sf
-sf.write('generated_sound.wav', sound, samplerate=44100)
-print("Sound generated and saved as generated_sound.wav")
+# Synthesize a sound directly from a class type
+sound = synthesize_sound('bass_drum', samplerate=22050)
+
+# Or predict a class type from feature values and synthesize the match
+test_features = {
+    'chroma_stft': 0.77,
+    'rmse': 0.20,
+    'spectral_centroid': 1600.0,
+    'spectral_bandwidth': 2800.0,
+    'rolloff': 3500.0,
+    'zero_crossing_rate': 0.01,
+    'harmony': 0.0,
+    'perceptr_mean': 0.0
+}
+predicted_class = generate_sound_features(model, test_features)
+matched_sound = synthesize_sound(predicted_class, samplerate=22050)
 ```
-
-**Important:**  The `sound_generation` module and its related functions are placeholders. You'll need to adapt the code based on your specific implementation.
 
 ### 🏋️‍♂️ Train a Model
 
-1.  **Prepare Your Audio Data:** Organize your audio files into folders representing different classes (e.g., `dogs`, `cats`, `birds`).
+1. **Prepare Your Audio Data:** Place raw audio files in the `input_sounds` folder. The naming convention of the files should contain matching criteria defined in `sound_tags.json` (e.g. `bd` for bass drum, `sd` for snare drum, `hh` for hi-hat).
 
-2.  **Extract Features:**
+2. **Run the Pipeline:**
+   To run the entire pipeline (tagging, feature extraction, training, and sample generation) in one step:
+   ```bash
+   python main.py
+   ```
 
-    ```python
-    from audiogen.feature_extraction import extract_features  # Adjust import based on your project structure
+3. **Or run steps individually:**
+   * **Extract Features:**
+     ```python
+     from feature_extraction import process_folder
+     import utils
 
-    features = extract_features('path/to/audio/dog_bark.wav')
-    print(features)  # Print the extracted features (e.g., as a dictionary)
-    ```
+     features_df = process_folder('tagged_sounds')
+     features_df.to_csv(utils.FEATURES_CSV, index=False)
+     ```
+   * **Train the Model:**
+     ```python
+     from model_training import load_features, train_model
+     import joblib
+     import utils
 
-    This will output a dictionary containing the extracted audio features for the provided audio file.
+     features_df = load_features(utils.FEATURES_CSV)
+     model = train_model(features_df)
+     joblib.dump(model, utils.MODEL_PATH)
+     ```
 
-3.  **Train the Model:**
+### 📂 Data Preparation & Tagging
 
-    ```python
-    from audiogen.model_training import train_model, load_features  # Adjust import based on your project structure
-    import pandas as pd
-
-    # Assuming you have extracted features and saved them in a CSV file
-    features_df = pd.read_csv('extracted_features.csv') # Use pandas for loading
-
-    # Assuming your CSV has a 'label' column for audio class
-    model = train_model(features_df, label_column='label')
-
-    # Save the trained model
-    import joblib
-    joblib.dump(model, 'trained_sound_classifier.pkl')
-    print("Model trained and saved as trained_sound_classifier.pkl")
-    ```
-
-    **Important:** The `model_training` module and its related functions are placeholders.  Implement your training logic using libraries like scikit-learn, TensorFlow, or PyTorch.  The example uses Pandas to load a CSV.  Adjust this based on how you manage your extracted features.
-
-### 📊 Extract Features
-
+Organize and label raw audio files by running:
 ```python
-from audiogen.feature_extraction import extract_features  # Adjust import based on your project structure
+from data_preparation import process
 
-features = extract_features('path/to/audio/sample.wav')
-print(features)
+process()
 ```
+This scans `input_sounds/` for valid audio formats, filters out system files, matches them against `sound_tags.json`, and exports categorized WAV outputs to subdirectories inside `tagged_sounds/`.
 
-This will print a dictionary or other data structure containing the extracted features.  Refer to the documentation for a list of available features and their meanings.
-
-### 📂 Data Preparation
-
-```python
-from audiogen.data_preparation import tag_sounds  # Adjust import based on your project structure
-
-tag_sounds('input/audio_folder', 'output/labeled_audio', 'audio_tags.json')
-```
-
-This function (and the module itself) needs to be implemented based on your desired data preparation strategy. Consider using libraries like `pydub` for audio manipulation.
-
-## 📚 Documentation
-
-Comprehensive documentation is available in the `docs/` directory.  This includes:
-
-*   API reference
-*   Tutorials
-*   Examples
-*   Troubleshooting guide
+---
 
 ## 🤝 Contributing
 
-We welcome contributions of all kinds! Please see our [contributing guidelines](CONTRIBUTING.md) for details on how to get involved.  Areas for contribution include:
+We welcome contributions of all kinds! Please see our [contributing guidelines](CONTRIBUTING.md) for details on how to get involved. Areas for contribution include:
 
-*   Adding new sound generation models
-*   Improving existing audio classifiers
-*   Developing new audio features
-*   Writing documentation
-*   Creating example scripts
-*   Fixing bugs
+* Adding new sound synthesis shapes
+* Tuning classifier parameters
+* Developing new audio features
+* Improving documentation
+* Fixing bugs
 
 ## 📜 License
 

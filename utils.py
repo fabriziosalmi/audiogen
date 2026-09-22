@@ -1,5 +1,11 @@
 import json
 import logging
+import os
+
+# Shared global constants
+MODEL_PATH = 'sound_type_classifier.pkl'
+FEATURES_CSV = 'extracted_features.csv'
+TAGS_JSON = 'sound_tags.json'
 
 def setup_logging():
     """
