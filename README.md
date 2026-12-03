@@ -2,7 +2,7 @@
 
 [![Python](https://img.shields.io/badge/Python-3.8%2B-blue)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green)](https://opensource.org/licenses/MIT)
-[![Contributions Welcome](https://img.shields.io/badge/Contributions-Welcome-brightgreen)](CONTRIBUTING.md)
+[![Contributions Welcome](https://img.shields.io/badge/Contributions-Welcome-brightgreen)](#-contributing)
 
 ## 🌟 Overview
 
@@ -137,7 +137,7 @@ This scans `input_sounds/` for valid audio formats, filters out system files, ma
 
 ## 🤝 Contributing
 
-We welcome contributions of all kinds! Please see our [contributing guidelines](CONTRIBUTING.md) for details on how to get involved. Areas for contribution include:
+We welcome contributions of all kinds! Open an issue or a pull request to get involved. Areas for contribution include:
 
 * Adding new sound synthesis shapes
 * Tuning classifier parameters
