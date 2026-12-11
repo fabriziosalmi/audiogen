@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+type: software
+message: "If you use audiogen in research, benchmarks, or production documentation, please cite it as below."
+title: "audiogen"
+abstract: "AI-Powered Sound Generation & Classification."
+authors:
+  - family-names: "Salmi"
+    given-names: "Fabrizio"
+    alias: "fabriziosalmi"
+repository-code: "https://github.com/fabriziosalmi/audiogen"
+url: "https://github.com/fabriziosalmi/audiogen"
+license: "MIT"
+version: "0.1.0"
+date-released: "2025-09-04"
+keywords:
+  - "automation"
+  - "classification"
+  - "generation"
+  - "machine-learning"
+  - "sounds"
+  - "audio"
+  - "python"
+  - "artificial-intelligence"
+  - "llm"
+  - "developer-tools"
+  - "audio-dsp"
+  - "music-technology"
+  - "open-source"
